@@ -41,6 +41,13 @@
       font-family: 'Special Elite', 'Courier Prime', monospace;
     }
 
+    .font-typewriter-bold {
+      font-family: 'Courier Prime', 'Courier New', monospace;
+      font-weight: 700;
+      -webkit-text-stroke: 0.4px currentColor;
+      letter-spacing: 0.02em;
+    }
+
     .font-mono-ink {
       font-family: 'Courier Prime', 'Courier New', monospace;
     }
@@ -228,11 +235,11 @@
             class="w-10 h-10 rounded-xl object-cover bg-white shadow-sm shrink-0 border border-[rgba(31,28,24,0.18)]"
           />
           <div class="min-w-0">
-            <h1 class="font-typewriter text-sm sm:text-base tracking-wide leading-tight text-[#1F1C18] truncate">
+            <h1 class="font-typewriter-bold text-sm sm:text-base leading-tight text-[#1F1C18] truncate">
               INDOBARA GOLF SCORECARD
             </h1>
-            <p id="header-subtitle" class="text-[11px] text-[#5C5346] font-bold truncate">
-              Buku Tamu &amp; Pengaturan
+            <p id="header-subtitle" class="font-mono-ink text-xs text-[#1F1C18] font-bold truncate" style="-webkit-text-stroke: 0.25px currentColor;">
+              by Indobara Golf Club
             </p>
           </div>
         </div>
@@ -255,9 +262,9 @@
     <main class="flex-1 px-4 pt-4 pb-24">
       <!-- VIEW 1: BUKU TAMU & PENGATURAN -->
       <section id="view-setup" class="space-y-4">
-        <div class="platen-stamp-banner rounded-2xl px-4 py-4 text-center">
-          <p class="font-typewriter text-base sm:text-lg text-[#1F1C18] tracking-wide leading-snug">
-            SELAMAT DATANG DI<br />INDOBARA GOLF CLUB
+        <div class="platen-stamp-banner rounded-2xl px-4 py-5 text-center">
+          <p class="font-typewriter-bold text-[21px] sm:text-[24px] text-[#1F1C18] leading-tight tracking-wide">
+            SELAMAT DATANG<br />INDOBARA GOLF CLUB
           </p>
         </div>
 
@@ -503,7 +510,7 @@
             </button>
             <div class="text-center">
               <p id="active-hole-label" class="font-typewriter text-base text-[#1F1C18]">Hole 1 · Par 3</p>
-              <p class="text-[10px] text-[#5C5346] font-bold">Auto-save aktif · ketuk sel atau tekan − / +</p>
+              <p id="autosave-status-text" class="text-[10px] text-[#5C5346] font-bold">Auto-save tiap 5 dtk · siap</p>
             </div>
             <button
               id="btn-next-hole"
@@ -685,7 +692,7 @@
         <div class="flex items-center justify-between">
           <div>
             <h2 class="font-typewriter text-lg text-[#1F1C18]">Riwayat Permainan</h2>
-            <p class="text-xs text-[#5C5346]">Tersimpan otomatis di perangkat Anda</p>
+            <p class="text-xs text-[#5C5346]">Maksimal 5 riwayat terbaru + pemulihan auto-save</p>
           </div>
           <button
             id="btn-clear-history"
@@ -705,9 +712,10 @@
       <div class="grid grid-cols-4 gap-1">
         <button data-nav="setup" type="button" class="nav-btn btn-press flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold">
           <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 3.487a2.1 2.1 0 112.97 2.97L7.5 18.79 3 20l1.21-4.5L16.862 3.487z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.5 5.85l3.65 3.65" />
           </svg>
-          <span>Buku Tamu</span>
+          <span>Setting</span>
         </button>
         <button data-nav="players" type="button" class="nav-btn btn-press flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold">
           <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -817,6 +825,8 @@
       const STORAGE_HISTORY_KEY = 'indobara_golf_history_v1';
       const STORAGE_GUEST_KEY = 'indobara_golf_guest_v1';
       const STORAGE_ACTIVE_KEY = 'indobara_golf_active_session_v1';
+      const MAX_HISTORY = 5;
+      let autoSaveIntervalId = null;
 
       // ============================================================
       // STATE
@@ -870,7 +880,7 @@
           const raw = localStorage.getItem(STORAGE_HISTORY_KEY);
           if (!raw) return [];
           const parsed = JSON.parse(raw);
-          return Array.isArray(parsed) ? parsed : [];
+          return Array.isArray(parsed) ? parsed.slice(0, MAX_HISTORY) : [];
         } catch (e) {
           return [];
         }
@@ -878,14 +888,24 @@
 
       function saveHistory() {
         try {
+          state.history = state.history.slice(0, MAX_HISTORY);
           localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(state.history));
         } catch (e) {}
       }
 
+      function formatClockHHMMSS(ts) {
+        const d = new Date(ts);
+        return [d.getHours(), d.getMinutes(), d.getSeconds()]
+          .map((n) => String(n).padStart(2, '0'))
+          .join(':');
+      }
+
       function saveActiveSession() {
+        if (!state.players || state.players.length === 0) return;
         try {
+          const now = Date.now();
           const payload = {
-            view: state.view === 'resume' || state.view === 'history' ? 'setup' : state.view,
+            view: state.view === 'resume' || state.view === 'history' ? 'scorecard' : state.view,
             guestName: state.guestName,
             playDate: state.playDate,
             hour: state.hour,
@@ -896,9 +916,13 @@
             players: state.players,
             activeHole: state.activeHole,
             activePlayerId: state.activePlayerId,
-            savedAt: Date.now()
+            savedAt: now
           };
           localStorage.setItem(STORAGE_ACTIVE_KEY, JSON.stringify(payload));
+          const statusEl = document.getElementById('autosave-status-text');
+          if (statusEl) {
+            statusEl.textContent = `Auto-save 5 dtk · tersimpan ${formatClockHHMMSS(now)}`;
+          }
         } catch (e) {}
       }
 
@@ -1060,7 +1084,7 @@
         });
 
         const subtitles = {
-          setup: 'Buku Tamu & Pengaturan',
+          setup: 'by Indobara Golf Club',
           players: 'Pemain & 20 Warna Helm Platen',
           scorecard: `Scorecard · ${state.holesCount} Holes (Par 3)`,
           resume: 'Resume Akhir & Bagikan WhatsApp',
@@ -1618,6 +1642,7 @@
         const record = buildGameRecord();
         state.currentResumeRecord = record;
         state.history.unshift(record);
+        state.history = state.history.slice(0, MAX_HISTORY);
         saveHistory();
         clearActiveSession();
         showToast('Permainan selesai & tersimpan ke Riwayat!');
@@ -1757,21 +1782,118 @@
       // ============================================================
       // VIEW 5: RIWAYAT PERMAINAN
       // ============================================================
+      function buildRecordFromSession(sess) {
+        const holesCount = sess.holesCount === 18 ? 18 : 9;
+        const totalPar = holesCount * 3;
+        const rankedPlayers = (sess.players || []).map((p) => {
+          const scores = (Array.isArray(p.scores) ? p.scores : Array(18).fill(3))
+            .slice(0, holesCount)
+            .map((n) => Math.max(1, Math.min(15, Number(n) || 3)));
+          const total = scores.reduce((a, b) => a + b, 0);
+          const diff = total - totalPar;
+          let hio = 0, birdie = 0, par = 0, bogey = 0, doublePlus = 0;
+          scores.forEach((sc) => {
+            if (sc === 1) hio++;
+            else if (sc === 2) birdie++;
+            else if (sc === 3) par++;
+            else if (sc === 4) bogey++;
+            else doublePlus++;
+          });
+          return {
+            id: p.id,
+            name: p.name,
+            helmetId: p.helmetId,
+            helmetName: getHelmetById(p.helmetId).name,
+            scores,
+            total,
+            diff,
+            stats: { hio, birdie, par, bogey, doublePlus }
+          };
+        }).sort((a, b) => a.total - b.total);
+
+        return {
+          id: 'autosave_active',
+          createdAt: new Date(sess.savedAt || Date.now()).toISOString(),
+          guestName: (sess.guestName || '').trim() || 'CAPT Indobara',
+          playDate: sess.playDate || getLocalTodayISO(),
+          timeStr: `${sess.hour || '07'}:${sess.minute || '30'} ${sess.ampm === 'PM' ? 'PM' : 'AM'}`,
+          holesCount,
+          totalPar,
+          players: rankedPlayers
+        };
+      }
+
       function renderHistoryView() {
         const listEl = document.getElementById('history-list');
         const clearBtn = document.getElementById('btn-clear-history');
         clearBtn.classList.toggle('hidden', state.history.length === 0);
 
-        if (state.history.length === 0) {
+        const activeSaved = loadActiveSession();
+        const hasActiveBackup = activeSaved && Array.isArray(activeSaved.players) && activeSaved.players.length > 0;
+
+        let htmlParts = [];
+
+        if (hasActiveBackup) {
+          const backupRec = buildRecordFromSession(activeSaved);
+          const leader = backupRec.players[0];
+          const savedClock = activeSaved.savedAt ? formatClockHHMMSS(activeSaved.savedAt) : '-';
+          htmlParts.push(`
+            <div class="platen-paper-card rounded-2xl p-3.5 space-y-2.5 border-2 border-[#E63B19]/60 bg-[#FAF7F0]">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#E63B19] text-white text-[10px] font-bold uppercase tracking-wider">
+                    <span class="platen-led-green" style="width:7px;height:7px;border-color:#fff;"></span>
+                    Auto-Save Terakhir · ${savedClock}
+                  </span>
+                  <p class="font-typewriter-bold text-sm text-[#1F1C18] mt-1">${formatIndonesianDate(backupRec.playDate)} · ${escapeHtml(backupRec.timeStr)}</p>
+                  <p class="text-[11px] text-[#5C5346] font-bold">
+                    ${backupRec.holesCount} Holes (Par ${backupRec.totalPar}) · ${backupRec.players.length} Pemain · CAPT: ${escapeHtml(backupRec.guestName)}
+                  </p>
+                </div>
+              </div>
+              ${leader ? `
+                <div class="flex items-center gap-2.5 bg-[#EFE8D8] rounded-xl px-2.5 py-2 border border-[rgba(31,28,24,0.16)]">
+                  <div class="shrink-0">${renderMinerAvatarSVG(leader.helmetId, 34)}</div>
+                  <div class="flex-1 min-w-0">
+                    <p class="font-typewriter-bold text-xs text-[#1F1C18] truncate">Pemimpin Sementara: ${escapeHtml(leader.name)}</p>
+                    <p class="text-[10px] text-[#5C5346] font-bold">Helm ${escapeHtml(leader.helmetName)} · Skor aman jika terjadi error</p>
+                  </div>
+                  <div class="text-right">
+                    <span class="font-typewriter-bold text-base text-[#1F1C18]">${leader.total}</span>
+                    <span class="block text-[10px] font-bold text-[#E63B19]">${formatParDiff(leader.diff)}</span>
+                  </div>
+                </div>
+              ` : ''}
+              <div class="grid grid-cols-2 gap-2 pt-0.5">
+                <button
+                  id="btn-resume-autosave-play"
+                  type="button"
+                  class="platen-btn-dark btn-press py-2 rounded-xl font-bold text-xs"
+                >
+                  Lanjutkan Skor →
+                </button>
+                <button
+                  id="btn-view-autosave-resume"
+                  type="button"
+                  class="platen-capsule btn-press py-2 rounded-xl text-[#1F1C18] font-bold text-xs"
+                >
+                  Lihat Resume
+                </button>
+              </div>
+            </div>
+          `);
+        }
+
+        if (state.history.length === 0 && !hasActiveBackup) {
           listEl.innerHTML = `
             <div class="platen-paper-card rounded-2xl p-8 text-center space-y-3">
               <div class="w-14 h-14 mx-auto rounded-2xl bg-[#EAE2D1] flex items-center justify-center text-2xl border border-[rgba(31,28,24,0.2)]">
                 ⛳
               </div>
               <div>
-                <p class="font-typewriter text-base text-[#1F1C18]">Belum Ada Riwayat</p>
+                <p class="font-typewriter-bold text-base text-[#1F1C18]">Belum Ada Riwayat</p>
                 <p class="text-xs text-[#5C5346] mt-1">
-                  Setelah menyelesaikan permainan di Scorecard, resume otomatis muncul di sini.
+                  Maksimal 5 riwayat selesai &amp; auto-save permainan terakhir akan muncul di sini.
                 </p>
               </div>
               <button
@@ -1789,7 +1911,7 @@
           return;
         }
 
-        listEl.innerHTML = state.history.map((rec) => {
+        const completedHtml = state.history.slice(0, MAX_HISTORY).map((rec) => {
           const winner = rec.players[0];
           return `
             <div class="platen-paper-card rounded-2xl p-3.5 space-y-2.5">
@@ -1845,6 +1967,26 @@
             </div>
           `;
         }).join('');
+
+        htmlParts.push(completedHtml);
+        listEl.innerHTML = htmlParts.join('');
+
+        const btnCont = document.getElementById('btn-resume-autosave-play');
+        if (btnCont && hasActiveBackup) {
+          btnCont.addEventListener('click', () => {
+            restoreFromSessionObject(activeSaved);
+            setView('scorecard');
+            showToast('Sesi auto-save terakhir dilanjutkan ✓');
+          });
+        }
+
+        const btnViewBackup = document.getElementById('btn-view-autosave-resume');
+        if (btnViewBackup && hasActiveBackup) {
+          btnViewBackup.addEventListener('click', () => {
+            state.currentResumeRecord = buildRecordFromSession(activeSaved);
+            setView('resume');
+          });
+        }
 
         listEl.querySelectorAll('[data-open-history]').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -2139,8 +2281,7 @@
       window.addEventListener('pagehide', saveActiveSession);
       window.addEventListener('beforeunload', saveActiveSession);
 
-      const restored = loadActiveSession();
-      if (restored && Array.isArray(restored.players) && restored.players.length > 0) {
+      function restoreFromSessionObject(restored) {
         state.guestName = typeof restored.guestName === 'string' ? restored.guestName : state.guestName;
         state.playDate = restored.playDate || state.playDate;
         state.hour = restored.hour || state.hour;
@@ -2160,7 +2301,19 @@
         state.activePlayerId = restored.activePlayerId && state.players.some((p) => p.id === restored.activePlayerId)
           ? restored.activePlayerId
           : state.players[0].id;
+      }
 
+      // Auto-save interval every 5 seconds
+      if (autoSaveIntervalId) clearInterval(autoSaveIntervalId);
+      autoSaveIntervalId = setInterval(() => {
+        if (state.players.length > 0) {
+          saveActiveSession();
+        }
+      }, 5000);
+
+      const restored = loadActiveSession();
+      if (restored && Array.isArray(restored.players) && restored.players.length > 0) {
+        restoreFromSessionObject(restored);
         const targetView = ['setup', 'players', 'scorecard'].includes(restored.view) ? restored.view : 'scorecard';
         setView(targetView);
         if (targetView === 'scorecard') {
