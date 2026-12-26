@@ -1,0 +1,2086 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>INDOBARA GOLF SCORECARD</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #1C477F;
+      --navy-dark: #14345E;
+      --steel: #7399BD;
+      --cream: #E9E2CE;
+      --cream-light: #F4EFE2;
+      --sand: #CEAA7A;
+      --sand-soft: #E5D2B5;
+      --brown: #6A453B;
+      --brown-dark: #4A2F28;
+      --wa-green: #1E9E52;
+      --wa-green-dark: #167A3F;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #DED6C1;
+      color: var(--brown-dark);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background-color: var(--cream);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 36px rgba(28, 71, 127, 0.14);
+    }
+
+    .bg-navy { background-color: var(--navy); }
+    .bg-steel { background-color: var(--steel); }
+    .bg-cream { background-color: var(--cream); }
+    .bg-cream-light { background-color: var(--cream-light); }
+    .bg-sand { background-color: var(--sand); }
+    .bg-sand-soft { background-color: var(--sand-soft); }
+    .bg-brown { background-color: var(--brown); }
+    .text-navy { color: var(--navy); }
+    .text-steel { color: var(--steel); }
+    .text-brown { color: var(--brown); }
+    .text-brown-dark { color: var(--brown-dark); }
+    .border-sand { border-color: var(--sand); }
+    .border-brown-soft { border-color: rgba(106, 69, 59, 0.22); }
+
+    /* Custom scrollbar for scorecard table */
+    .score-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+    .score-scroll::-webkit-scrollbar-track {
+      background: rgba(106, 69, 59, 0.08);
+      border-radius: 99px;
+    }
+    .score-scroll::-webkit-scrollbar-thumb {
+      background: var(--steel);
+      border-radius: 99px;
+    }
+
+    .sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 10;
+      box-shadow: 2px 0 6px rgba(74, 47, 40, 0.08);
+    }
+
+    .btn-press {
+      transition: transform 0.12s ease, opacity 0.12s ease, background-color 0.15s ease;
+    }
+    .btn-press:active {
+      transform: scale(0.97);
+    }
+
+    .score-cell-active {
+      outline: 2.5px solid var(--navy);
+      outline-offset: -2px;
+      background-color: #DCE8F5 !important;
+    }
+
+    /* Score badges */
+    .badge-hio {
+      background-color: #D4AF37;
+      color: #FFFFFF;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+    .badge-birdie {
+      background-color: var(--navy);
+      color: #FFFFFF;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .badge-par {
+      color: var(--brown-dark);
+      font-weight: 700;
+    }
+    .badge-bogey {
+      background-color: var(--sand-soft);
+      color: var(--brown-dark);
+      border-radius: 6px;
+      font-weight: 700;
+    }
+    .badge-double {
+      background-color: rgba(106, 69, 59, 0.18);
+      color: var(--brown-dark);
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    /* Toast animation */
+    .toast-enter {
+      animation: toastSlideUp 0.24s ease forwards;
+    }
+    @keyframes toastSlideUp {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    /* Modal backdrop */
+    .modal-backdrop {
+      background-color: rgba(20, 52, 94, 0.55);
+      backdrop-filter: blur(2px);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="bg-navy text-white px-4 py-3 sticky top-0 z-30 shadow-md">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3 min-w-0">
+          <img
+            src="data:image/png;base64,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"
+            alt="Logo Indobara Golf Club"
+            class="w-10 h-10 rounded-lg object-cover bg-white shadow-sm shrink-0 border border-white/30"
+          />
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-wide leading-tight truncate">
+              INDOBARA GOLF SCORECARD
+            </h1>
+            <p id="header-subtitle" class="text-[11px] text-white/80 font-medium truncate">
+              Buku Tamu &amp; Pengaturan
+            </p>
+          </div>
+        </div>
+        <button
+          id="btn-header-history"
+          type="button"
+          class="btn-press shrink-0 px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold flex items-center gap-1.5 border border-white/20"
+          title="Lihat Riwayat Permainan"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Riwayat</span>
+          <span id="history-badge-count" class="hidden bg-[#CEAA7A] text-[#4A2F28] text-[10px] font-extrabold px-1.5 py-0.2 rounded-full">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 px-4 pt-4 pb-24">
+      <!-- VIEW 1: BUKU TAMU & PENGATURAN -->
+      <section id="view-setup" class="space-y-4">
+        <div class="bg-sand-soft border border-[#CEAA7A] rounded-2xl px-4 py-3.5 text-center shadow-sm">
+          <p class="text-sm sm:text-base font-extrabold text-brown-dark tracking-wide leading-snug">
+            SELAMAT DATANG DI<br />INDOBARA GOLF CLUB
+          </p>
+
+        </div>
+
+        <div class="bg-white/90 rounded-2xl p-4 shadow-sm border border-brown-soft space-y-4">
+          <!-- Nama Buku Tamu -->
+          <div>
+            <label for="input-guest-name" class="block text-xs font-bold text-brown-dark uppercase tracking-wider mb-1.5">
+              CAPT
+            </label>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-brown">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+              </span>
+              <input
+                id="input-guest-name"
+                type="text"
+                placeholder="Contoh: Andri Hermawan"
+                autocomplete="name"
+                class="w-full pl-10 pr-3 py-3 rounded-xl border border-[#CEAA7A] bg-[#FBF9F4] text-sm font-semibold text-brown-dark placeholder:text-brown/50 focus:outline-none focus:ring-2 focus:ring-[#1C477F]"
+              />
+            </div>
+          </div>
+
+          <!-- Kalender Tanggal Main -->
+          <div>
+            <label for="input-play-date" class="block text-xs font-bold text-brown-dark uppercase tracking-wider mb-1.5">
+              Tanggal Bermain
+            </label>
+            <input
+              id="input-play-date"
+              type="date"
+              class="w-full px-3.5 py-3 rounded-xl border border-[#CEAA7A] bg-[#FBF9F4] text-sm font-semibold text-brown-dark focus:outline-none focus:ring-2 focus:ring-[#1C477F]"
+            />
+            <p id="formatted-date-preview" class="text-xs text-brown font-medium mt-1 pl-1"></p>
+          </div>
+
+          <!-- Pilihan Jam 12 Jam + AM/PM -->
+          <div>
+            <span class="block text-xs font-bold text-brown-dark uppercase tracking-wider mb-1.5">
+              Jam Bermain (Format 12 Jam)
+            </span>
+            <div class="grid grid-cols-12 gap-2 items-center">
+              <div class="col-span-3">
+                <select
+                  id="select-hour"
+                  aria-label="Jam"
+                  class="w-full px-2.5 py-3 rounded-xl border border-[#CEAA7A] bg-[#FBF9F4] text-sm font-bold text-brown-dark text-center focus:outline-none focus:ring-2 focus:ring-[#1C477F]"
+                ></select>
+              </div>
+              <div class="col-span-1 text-center font-extrabold text-brown-dark text-lg">:</div>
+              <div class="col-span-3">
+                <select
+                  id="select-minute"
+                  aria-label="Menit"
+                  class="w-full px-2.5 py-3 rounded-xl border border-[#CEAA7A] bg-[#FBF9F4] text-sm font-bold text-brown-dark text-center focus:outline-none focus:ring-2 focus:ring-[#1C477F]"
+                ></select>
+              </div>
+              <div class="col-span-5 grid grid-cols-2 gap-1.5 bg-[#E9E2CE] p-1 rounded-xl border border-[#CEAA7A]/70">
+                <button
+                  id="btn-ampm-am"
+                  type="button"
+                  class="btn-press py-2 rounded-lg text-xs font-extrabold transition-colors"
+                >
+                  AM
+                </button>
+                <button
+                  id="btn-ampm-pm"
+                  type="button"
+                  class="btn-press py-2 rounded-lg text-xs font-extrabold transition-colors"
+                >
+                  PM
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pilihan 9 Holes atau 18 Holes -->
+          <div>
+            <span class="block text-xs font-bold text-brown-dark uppercase tracking-wider mb-1.5">
+              Pilih Mode Permainan (Semua Par 3)
+            </span>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button
+                id="btn-mode-9"
+                type="button"
+                class="btn-press py-3 px-3 rounded-xl font-bold text-sm border-2 flex flex-col items-center justify-center gap-0.5"
+              >
+                <span class="flex items-center gap-1.5">
+                  <span id="check-mode-9">✓</span> 9 Holes
+                </span>
+                <span class="text-[11px] font-medium opacity-85">Total Par 27</span>
+              </button>
+              <button
+                id="btn-mode-18"
+                type="button"
+                class="btn-press py-3 px-3 rounded-xl font-bold text-sm border-2 flex flex-col items-center justify-center gap-0.5"
+              >
+                <span class="flex items-center gap-1.5">
+                  <span id="check-mode-18" class="hidden">✓</span> 18 Holes
+                </span>
+                <span class="text-[11px] font-medium opacity-85">Total Par 54</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <button
+          id="btn-go-players"
+          type="button"
+          class="btn-press w-full py-3.5 px-5 rounded-2xl bg-navy hover:bg-[#14345E] text-white font-extrabold text-sm tracking-wide shadow-md flex items-center justify-center gap-2"
+        >
+          <span>Lanjut ke Daftar Pemain</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        </button>
+      </section>
+
+      <!-- VIEW 2: DAFTAR PEMAIN & 20 WARNA HELM -->
+      <section id="view-players" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-extrabold text-brown-dark">Daftar Pemain</h2>
+            <p class="text-xs text-brown">Ketuk ikon helm tambang untuk memilih 20 warna helm</p>
+          </div>
+          <span id="players-count-pill" class="px-2.5 py-1 rounded-full bg-steel text-white text-xs font-bold">
+            0 Pemain
+          </span>
+        </div>
+
+        <!-- Tambah Pemain Bar -->
+        <div class="bg-white/90 rounded-2xl p-3 shadow-sm border border-brown-soft flex gap-2">
+          <input
+            id="input-new-player"
+            type="text"
+            placeholder="Tambah nama pemain..."
+            class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl border border-[#CEAA7A] bg-[#FBF9F4] text-sm font-semibold text-brown-dark placeholder:text-brown/50 focus:outline-none focus:ring-2 focus:ring-[#1C477F]"
+          />
+          <button
+            id="btn-add-player"
+            type="button"
+            class="btn-press shrink-0 px-4 py-2.5 rounded-xl bg-steel hover:bg-[#5E86AC] text-white font-bold text-xs flex items-center gap-1 shadow-sm"
+          >
+            <span class="text-base leading-none">+</span>
+            <span>Tambah</span>
+          </button>
+        </div>
+
+        <!-- List Pemain -->
+        <div id="players-list" class="space-y-2.5"></div>
+
+        <!-- Action Buttons -->
+        <div class="grid grid-cols-12 gap-2.5 pt-2">
+          <button
+            id="btn-back-setup"
+            type="button"
+            class="btn-press col-span-4 py-3.5 rounded-2xl bg-white border border-brown-soft text-brown-dark font-bold text-xs flex items-center justify-center gap-1"
+          >
+            ← Kembali
+          </button>
+          <button
+            id="btn-start-scorecard"
+            type="button"
+            class="btn-press col-span-8 py-3.5 rounded-2xl bg-navy hover:bg-[#14345E] text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2"
+          >
+            <span>Mulai Scorecard</span>
+            <span>→</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- VIEW 3: SCORECARD 9 / 18 HOLES PAR 3 -->
+      <section id="view-scorecard" class="hidden space-y-3.5">
+        <!-- Info Strip & Mode Switch -->
+        <div class="bg-white/90 rounded-2xl p-3 shadow-sm border border-brown-soft space-y-2.5">
+          <div class="flex items-center justify-between text-xs text-brown font-semibold">
+            <span id="sc-meta-datetime" class="truncate"></span>
+            <span id="sc-meta-progress" class="shrink-0 px-2 py-0.5 rounded-full bg-sand-soft text-brown-dark font-bold"></span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              id="sc-tab-9"
+              type="button"
+              class="btn-press py-2 rounded-xl text-xs font-extrabold transition-colors"
+            >
+              9 Holes (Par 27)
+            </button>
+            <button
+              id="sc-tab-18"
+              type="button"
+              class="btn-press py-2 rounded-xl text-xs font-extrabold transition-colors"
+            >
+              18 Holes (Par 54)
+            </button>
+          </div>
+          <!-- Sub-tabs for 18 holes: Front 9 / Back 9 / All -->
+          <div id="sc-18-subtabs" class="hidden grid grid-cols-3 gap-1.5 pt-0.5">
+            <button id="subtab-front" type="button" class="btn-press py-1.5 rounded-lg text-[11px] font-bold border">
+              Hole 1–9 (OUT)
+            </button>
+            <button id="subtab-back" type="button" class="btn-press py-1.5 rounded-lg text-[11px] font-bold border">
+              Hole 10–18 (IN)
+            </button>
+            <button id="subtab-all" type="button" class="btn-press py-1.5 rounded-lg text-[11px] font-bold border">
+              Semua (1–18)
+            </button>
+          </div>
+        </div>
+
+        <!-- Scorecard Table -->
+        <div class="bg-white rounded-2xl shadow-sm border border-brown-soft overflow-hidden">
+          <div class="score-scroll overflow-x-auto">
+            <table class="w-full border-collapse text-center text-xs">
+              <thead id="scorecard-thead"></thead>
+              <tbody id="scorecard-tbody"></tbody>
+            </table>
+          </div>
+          <!-- Legend -->
+          <div class="px-3 py-2 bg-[#FBF9F4] border-t border-brown-soft flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] font-semibold text-brown">
+            <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-full bg-[#D4AF37]"></span> HIO (1)</span>
+            <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-full bg-[#1C477F]"></span> Birdie (2)</span>
+            <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded border border-[#6A453B]/40 bg-white"></span> Par (3)</span>
+            <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded bg-[#E5D2B5]"></span> Bogey (4)</span>
+            <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded bg-[#6A453B]/20"></span> Double+ (5+)</span>
+          </div>
+        </div>
+
+        <!-- Quick Score Input Card -->
+        <div class="bg-white rounded-2xl p-3.5 shadow-md border-2 border-[#1C477F]/20 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <button
+              id="btn-prev-hole"
+              type="button"
+              class="btn-press w-9 h-9 rounded-xl bg-cream text-brown-dark font-extrabold flex items-center justify-center border border-[#CEAA7A]"
+              aria-label="Hole Sebelumnya"
+            >
+              ◀
+            </button>
+            <div class="text-center">
+              <p id="active-hole-label" class="text-sm font-extrabold text-navy">Hole 1 · Par 3</p>
+              <p class="text-[11px] text-brown font-medium">Ketuk sel tabel atau gunakan kontrol cepat</p>
+            </div>
+            <button
+              id="btn-next-hole"
+              type="button"
+              class="btn-press w-9 h-9 rounded-xl bg-cream text-brown-dark font-extrabold flex items-center justify-center border border-[#CEAA7A]"
+              aria-label="Hole Berikutnya"
+            >
+              ▶
+            </button>
+          </div>
+
+          <!-- Active Player Selector + Stepper -->
+          <div class="flex items-center gap-2.5">
+            <div class="flex-1 min-w-0 flex items-center gap-2 bg-[#FBF9F4] border border-[#CEAA7A] rounded-xl px-2.5 py-1.5">
+              <div id="active-player-avatar" class="shrink-0"></div>
+              <select
+                id="select-active-player"
+                aria-label="Pilih Pemain"
+                class="w-full bg-transparent text-xs sm:text-sm font-bold text-brown-dark focus:outline-none truncate"
+              ></select>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button
+                id="btn-score-minus"
+                type="button"
+                class="btn-press w-11 h-11 rounded-xl bg-steel hover:bg-[#5E86AC] text-white text-xl font-extrabold flex items-center justify-center shadow-sm"
+                aria-label="Kurangi Skor"
+              >
+                −
+              </button>
+              <div
+                id="active-score-display"
+                class="w-11 h-11 rounded-xl bg-cream-light border border-[#CEAA7A] flex items-center justify-center text-lg font-extrabold text-brown-dark"
+              >
+                3
+              </div>
+              <button
+                id="btn-score-plus"
+                type="button"
+                class="btn-press w-11 h-11 rounded-xl bg-navy hover:bg-[#14345E] text-white text-xl font-extrabold flex items-center justify-center shadow-sm"
+                aria-label="Tambah Skor"
+              >
+                +
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Preset Score Chips -->
+          <div class="grid grid-cols-6 gap-1.5">
+            <button data-quick-score="1" type="button" class="quick-score-btn btn-press py-1.5 rounded-lg text-xs font-bold border border-brown-soft bg-[#FBF9F4] text-brown-dark">
+              1<span class="block text-[9px] font-medium opacity-75">HIO</span>
+            </button>
+            <button data-quick-score="2" type="button" class="quick-score-btn btn-press py-1.5 rounded-lg text-xs font-bold border border-brown-soft bg-[#FBF9F4] text-brown-dark">
+              2<span class="block text-[9px] font-medium opacity-75">Birdie</span>
+            </button>
+            <button data-quick-score="3" type="button" class="quick-score-btn btn-press py-1.5 rounded-lg text-xs font-bold border border-brown-soft bg-[#FBF9F4] text-brown-dark">
+              3<span class="block text-[9px] font-medium opacity-75">Par</span>
+            </button>
+            <button data-quick-score="4" type="button" class="quick-score-btn btn-press py-1.5 rounded-lg text-xs font-bold border border-brown-soft bg-[#FBF9F4] text-brown-dark">
+              4<span class="block text-[9px] font-medium opacity-75">Bogey</span>
+            </button>
+            <button data-quick-score="5" type="button" class="quick-score-btn btn-press py-1.5 rounded-lg text-xs font-bold border border-brown-soft bg-[#FBF9F4] text-brown-dark">
+              5<span class="block text-[9px] font-medium opacity-75">+2</span>
+            </button>
+            <button data-quick-score="6" type="button" class="quick-score-btn btn-press py-1.5 rounded-lg text-xs font-bold border border-brown-soft bg-[#FBF9F4] text-brown-dark">
+              6<span class="block text-[9px] font-medium opacity-75">+3</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Finish Button -->
+        <button
+          id="btn-finish-game"
+          type="button"
+          class="btn-press w-full py-3.5 px-5 rounded-2xl bg-navy hover:bg-[#14345E] text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2"
+        >
+          <span>Selesaikan Permainan &amp; Buat Resume</span>
+          <span>🏆</span>
+        </button>
+      </section>
+
+      <!-- VIEW 4: RESUME PERMAINAN & WHATSAPP SHARE -->
+      <section id="view-resume" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl p-4 shadow-md border border-brown-soft space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-sand-soft text-brown-dark text-[11px] font-extrabold uppercase tracking-wider">
+                Resume Akhir
+              </span>
+              <h2 class="text-xl font-extrabold text-navy mt-1">Permainan Selesai!</h2>
+              <p id="resume-meta-info" class="text-xs text-brown font-medium mt-0.5"></p>
+            </div>
+            <div class="shrink-0 w-14 h-14 rounded-2xl bg-cream flex items-center justify-center border border-[#CEAA7A]">
+              <svg class="w-9 h-9" viewBox="0 0 48 48" fill="none">
+                <path d="M14 10h20v10c0 6.5-4.5 11.5-10 12.5C18.5 31.5 14 26.5 14 20V10z" fill="#CEAA7A" stroke="#6A453B" stroke-width="2.2"/>
+                <path d="M14 13H8c0 5 2.5 8 6 8M34 13h6c0 5-2.5 8-6 8" stroke="#6A453B" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M24 32.5V39M17 39h14" stroke="#6A453B" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="24" cy="19" r="3.5" fill="#1C477F"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Leaderboard List -->
+          <div id="resume-leaderboard" class="space-y-2.5"></div>
+
+          <!-- Share Actions -->
+          <div class="space-y-2 pt-1">
+            <button
+              id="btn-share-whatsapp"
+              type="button"
+              class="btn-press w-full py-3.5 px-4 rounded-xl bg-[#1E9E52] hover:bg-[#167A3F] text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2"
+            >
+              <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                <path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.46 0 .1 5.36.1 11.96c0 2.1.55 4.16 1.6 5.97L0 24l6.24-1.64a11.93 11.93 0 005.82 1.49h.01c6.6 0 11.96-5.36 11.96-11.96 0-3.2-1.25-6.2-3.51-8.41zm-8.46 18.35h-.01a9.92 9.92 0 01-5.06-1.39l-.36-.22-3.7.97.99-3.61-.24-.37a9.9 9.9 0 01-1.52-5.25c0-5.48 4.46-9.94 9.95-9.94 2.66 0 5.15 1.04 7.03 2.92a9.88 9.88 0 012.91 7.03c0 5.48-4.46 9.94-9.95 9.94zm5.45-7.44c-.3-.15-1.77-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.05 1.02-1.05 2.5s1.07 2.9 1.22 3.1c.15.2 2.11 3.22 5.11 4.52.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z"/>
+              </svg>
+              <span>Bagikan Resume ke WhatsApp</span>
+            </button>
+            <div class="grid grid-cols-2 gap-2">
+              <button
+                id="btn-copy-resume"
+                type="button"
+                class="btn-press py-2.5 px-3 rounded-xl bg-navy hover:bg-[#14345E] text-white font-bold text-xs flex items-center justify-center gap-1.5"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+                <span>Salin Teks</span>
+              </button>
+              <button
+                id="btn-toggle-wa-preview"
+                type="button"
+                class="btn-press py-2.5 px-3 rounded-xl bg-cream hover:bg-sand-soft text-brown-dark font-bold text-xs border border-[#CEAA7A]"
+              >
+                Lihat Format WA
+              </button>
+            </div>
+          </div>
+
+          <!-- WhatsApp Message Preview -->
+          <div id="wa-preview-box" class="hidden bg-[#FBF9F4] rounded-xl p-3 border border-[#CEAA7A] text-[11px] font-mono text-brown-dark whitespace-pre-wrap leading-relaxed max-h-52 overflow-y-auto"></div>
+        </div>
+
+        <!-- Hole-by-Hole Recap Table -->
+        <div class="bg-white rounded-2xl shadow-sm border border-brown-soft overflow-hidden">
+          <div class="px-4 py-2.5 bg-sand-soft/60 border-b border-brown-soft flex items-center justify-between">
+            <h3 class="text-xs font-extrabold text-brown-dark uppercase tracking-wider">Rincian Skor per Hole</h3>
+            <span id="resume-par-badge" class="text-[11px] font-bold text-navy"></span>
+          </div>
+          <div class="score-scroll overflow-x-auto">
+            <table class="w-full border-collapse text-center text-xs">
+              <thead id="resume-thead"></thead>
+              <tbody id="resume-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Bottom Navigation Actions -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button
+            id="btn-new-game-from-resume"
+            type="button"
+            class="btn-press py-3 rounded-2xl bg-navy text-white font-bold text-xs shadow-sm"
+          >
+            + Permainan Baru
+          </button>
+          <button
+            id="btn-open-history-from-resume"
+            type="button"
+            class="btn-press py-3 rounded-2xl bg-white border border-brown-soft text-brown-dark font-bold text-xs"
+          >
+            Lihat Semua Riwayat
+          </button>
+        </div>
+      </section>
+
+      <!-- VIEW 5: RIWAYAT PERMAINAN -->
+      <section id="view-history" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-extrabold text-brown-dark">Riwayat Permainan</h2>
+            <p class="text-xs text-brown">Tersimpan otomatis di perangkat Anda</p>
+          </div>
+          <button
+            id="btn-clear-history"
+            type="button"
+            class="hidden btn-press px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-red-700 bg-red-50 border border-red-200"
+          >
+            Hapus Semua
+          </button>
+        </div>
+
+        <div id="history-list" class="space-y-3"></div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white border-t border-brown-soft px-2 py-2 z-30 shadow-[0_-4px_16px_rgba(28,71,127,0.08)]">
+      <div class="grid grid-cols-4 gap-1">
+        <button data-nav="setup" type="button" class="nav-btn btn-press flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span>Buku Tamu</span>
+        </button>
+        <button data-nav="players" type="button" class="nav-btn btn-press flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span>Pemain</span>
+        </button>
+        <button data-nav="scorecard" type="button" class="nav-btn btn-press flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+          </svg>
+          <span>Scorecard</span>
+        </button>
+        <button data-nav="history" type="button" class="nav-btn btn-press flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Riwayat</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- MODAL: PILIH 20 WARNA HELM TAMBANG -->
+    <div id="modal-helmet-picker" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-[460px] rounded-t-3xl sm:rounded-3xl p-4 pb-6 shadow-2xl border-t-4 border-[#1C477F] max-h-[85vh] flex flex-col">
+        <div class="flex items-center justify-between pb-3 border-b border-brown-soft">
+          <div>
+            <h3 class="text-sm font-extrabold text-navy">Pilih Warna Helm Tambang (20 Warna)</h3>
+            <p id="helmet-picker-player-name" class="text-xs text-brown font-medium"></p>
+          </div>
+          <button
+            id="btn-close-helmet-modal"
+            type="button"
+            class="btn-press w-8 h-8 rounded-full bg-cream text-brown-dark font-extrabold flex items-center justify-center"
+            aria-label="Tutup"
+          >
+            ✕
+          </button>
+        </div>
+        <div id="helmet-color-grid" class="grid grid-cols-4 sm:grid-cols-5 gap-2.5 pt-3.5 overflow-y-auto"></div>
+      </div>
+    </div>
+
+    <!-- MODAL: KONFIRMASI IN-APP (NO WINDOW.CONFIRM) -->
+    <div id="modal-confirm" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-[360px] rounded-2xl p-5 shadow-2xl border border-brown-soft space-y-4">
+        <div>
+          <h3 id="confirm-title" class="text-base font-extrabold text-navy">Konfirmasi</h3>
+          <p id="confirm-message" class="text-xs text-brown mt-1.5 leading-relaxed"></p>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button
+            id="btn-confirm-cancel"
+            type="button"
+            class="btn-press py-2.5 rounded-xl bg-cream text-brown-dark font-bold text-xs border border-[#CEAA7A]"
+          >
+            Batal
+          </button>
+          <button
+            id="btn-confirm-ok"
+            type="button"
+            class="btn-press py-2.5 rounded-xl bg-navy text-white font-extrabold text-xs"
+          >
+            Ya, Lanjutkan
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST -->
+    <div
+      id="toast"
+      class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-[#1C477F] text-white text-xs font-bold shadow-lg whitespace-nowrap"
+    ></div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // 20 WARNA HELM TAMBANG
+      // ============================================================
+      const HELMET_COLORS = [
+        { id: 'merah', name: 'Merah', hex: '#D93829', rim: '#9E2318' },
+        { id: 'kuning', name: 'Kuning', hex: '#F2C94C', rim: '#C29B27' },
+        { id: 'biru_cerah', name: 'Biru', hex: '#3B82F6', rim: '#1D4ED8' },
+        { id: 'hijau', name: 'Hijau', hex: '#27AE60', rim: '#1B7E43' },
+        { id: 'oranye', name: 'Oranye', hex: '#F27D26', rim: '#BA5810' },
+        { id: 'putih', name: 'Putih', hex: '#F4F4F5', rim: '#B8B8C0' },
+        { id: 'navy', name: 'Navy', hex: '#1C477F', rim: '#0F2A4D' },
+        { id: 'ungu', name: 'Ungu', hex: '#8E44AD', rim: '#61287A' },
+        { id: 'pink', name: 'Pink', hex: '#EC4899', rim: '#B8276E' },
+        { id: 'cokelat', name: 'Cokelat', hex: '#6A453B', rim: '#472C25' },
+        { id: 'hitam', name: 'Hitam', hex: '#2D3748', rim: '#111827' },
+        { id: 'abu', name: 'Abu-abu', hex: '#94A3B8', rim: '#64748B' },
+        { id: 'toska', name: 'Toska', hex: '#14B8A6', rim: '#0F766E' },
+        { id: 'lime', name: 'Lime', hex: '#84CC16', rim: '#5B8F0D' },
+        { id: 'emas', name: 'Emas', hex: '#CEAA7A', rim: '#9E7B4D' },
+        { id: 'marun', name: 'Marun', hex: '#881337', rim: '#5A0A23' },
+        { id: 'biru_langit', name: 'Biru Langit', hex: '#7399BD', rim: '#4D7194' },
+        { id: 'koral', name: 'Koral', hex: '#FB7185', rim: '#D6455D' },
+        { id: 'zaitun', name: 'Zaitun', hex: '#6B8E23', rim: '#4A6316' },
+        { id: 'indigo', name: 'Indigo', hex: '#4F46E5', rim: '#3730A3' }
+      ];
+
+      const STORAGE_HISTORY_KEY = 'indobara_golf_history_v1';
+      const STORAGE_GUEST_KEY = 'indobara_golf_guest_v1';
+      const STORAGE_ACTIVE_KEY = 'indobara_golf_active_session_v1';
+
+      // ============================================================
+      // STATE
+      // ============================================================
+      const todayISO = getLocalTodayISO();
+      let state = {
+        view: 'setup', // 'setup' | 'players' | 'scorecard' | 'resume' | 'history'
+        guestName: loadGuestName(),
+        playDate: todayISO,
+        hour: '07',
+        minute: '30',
+        ampm: 'AM',
+        holesCount: 9, // 9 or 18
+        scorecardSubView: 'front', // 'front' | 'back' | 'all' (only for 18 holes)
+        players: [], // { id, name, helmetId, scores: number[] (length 18, default 3) }
+        activeHole: 0, // 0-indexed
+        activePlayerId: null,
+        editingHelmetPlayerId: null,
+        currentResumeRecord: null,
+        history: loadHistory(),
+        confirmCallback: null
+      };
+
+      // ============================================================
+      // HELPERS: STORAGE & FORMATTING
+      // ============================================================
+      function getLocalTodayISO() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function loadGuestName() {
+        try {
+          return localStorage.getItem(STORAGE_GUEST_KEY) || '';
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function saveGuestName(name) {
+        try {
+          localStorage.setItem(STORAGE_GUEST_KEY, name);
+        } catch (e) {}
+      }
+
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem(STORAGE_HISTORY_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveHistory() {
+        try {
+          localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(state.history));
+        } catch (e) {}
+      }
+
+      function saveActiveSession() {
+        try {
+          const payload = {
+            view: state.view === 'resume' || state.view === 'history' ? 'setup' : state.view,
+            guestName: state.guestName,
+            playDate: state.playDate,
+            hour: state.hour,
+            minute: state.minute,
+            ampm: state.ampm,
+            holesCount: state.holesCount,
+            scorecardSubView: state.scorecardSubView,
+            players: state.players,
+            activeHole: state.activeHole,
+            activePlayerId: state.activePlayerId,
+            savedAt: Date.now()
+          };
+          localStorage.setItem(STORAGE_ACTIVE_KEY, JSON.stringify(payload));
+        } catch (e) {}
+      }
+
+      function loadActiveSession() {
+        try {
+          const raw = localStorage.getItem(STORAGE_ACTIVE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return null;
+          return parsed;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function clearActiveSession() {
+        try {
+          localStorage.removeItem(STORAGE_ACTIVE_KEY);
+        } catch (e) {}
+      }
+
+      function formatIndonesianDate(isoStr) {
+        if (!isoStr) return '-';
+        const parts = isoStr.split('-');
+        if (parts.length !== 3) return isoStr;
+        const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        return `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+      }
+
+      function getHelmetById(id) {
+        return HELMET_COLORS.find((c) => c.id === id) || HELMET_COLORS[0];
+      }
+
+      function getNextAvailableHelmetId() {
+        const used = new Set(state.players.map((p) => p.helmetId));
+        const unused = HELMET_COLORS.find((c) => !used.has(c.id));
+        return unused ? unused.id : HELMET_COLORS[state.players.length % HELMET_COLORS.length].id;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatParDiff(diff) {
+        if (diff === 0) return 'Par (E)';
+        return diff > 0 ? `+${diff}` : `${diff}`;
+      }
+
+      function getScoreBadgeClass(score) {
+        if (score === 1) return 'badge-hio';
+        if (score === 2) return 'badge-birdie';
+        if (score === 3) return 'badge-par';
+        if (score === 4) return 'badge-bogey';
+        return 'badge-double';
+      }
+
+      // ============================================================
+      // SVG: ORANG MEMAKAI HELM TAMBANG (MINING HARD HAT AVATAR)
+      // ============================================================
+      function renderMinerAvatarSVG(helmetId, sizePx) {
+        const h = getHelmetById(helmetId);
+        const s = sizePx || 40;
+        const isLightHelmet = h.id === 'putih' || h.id === 'kuning';
+        const lampStroke = isLightHelmet ? '#6A453B' : '#FFFFFF';
+        return `
+          <svg width="${s}" height="${s}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Helm ${escapeHtml(h.name)}">
+            <!-- Soft circular backdrop -->
+            <circle cx="24" cy="24" r="22" fill="#F4EFE2" stroke="${h.rim}" stroke-width="1.6"/>
+            <!-- Shoulders / vest -->
+            <path d="M11 40.5C12.5 34.5 17.5 32 24 32C30.5 32 35.5 34.5 37 40.5" fill="#1C477F"/>
+            <path d="M18.5 32.6L21 40.5M29.5 32.6L27 40.5" stroke="#CEAA7A" stroke-width="2" stroke-linecap="round"/>
+            <!-- Neck & Face -->
+            <rect x="21" y="27.5" width="6" height="5.5" rx="2" fill="#E8B894"/>
+            <circle cx="24" cy="22.5" r="7.5" fill="#F3C6A5" stroke="#6A453B" stroke-width="1.2"/>
+            <!-- Eyes & friendly smile -->
+            <circle cx="21.4" cy="22.3" r="1" fill="#4A2F28"/>
+            <circle cx="26.6" cy="22.3" r="1" fill="#4A2F28"/>
+            <path d="M21.8 25.5C22.6 26.5 25.4 26.5 26.2 25.5" stroke="#4A2F28" stroke-width="1.2" stroke-linecap="round"/>
+            <!-- Mining Safety Helmet Dome -->
+            <path d="M14 19.5C14 13.2 18.2 9.5 24 9.5C29.8 9.5 34 13.2 34 19.5H14Z" fill="${h.hex}" stroke="${h.rim}" stroke-width="1.5"/>
+            <!-- Top Center Ridge -->
+            <path d="M21.8 9.7C21.8 8.6 22.8 8 24 8C25.2 8 26.2 8.6 26.2 9.7V16.5H21.8V9.7Z" fill="${h.hex}" stroke="${h.rim}" stroke-width="1.2"/>
+            <!-- Headlamp -->
+            <rect x="21.5" y="13.5" width="5" height="3.2" rx="1.2" fill="#FFFDF5" stroke="${lampStroke}" stroke-width="0.9"/>
+            <!-- Helmet Brim -->
+            <path d="M11.8 19.5C11.8 18.7 12.5 18.2 13.4 18.2H34.6C35.5 18.2 36.2 18.7 36.2 19.5C36.2 20.3 35.5 20.8 34.6 20.8H13.4C12.5 20.8 11.8 20.3 11.8 19.5Z" fill="${h.hex}" stroke="${h.rim}" stroke-width="1.4"/>
+          </svg>
+        `;
+      }
+
+      function renderHelmetIconOnlySVG(helmet, sizePx) {
+        const s = sizePx || 36;
+        return `
+          <svg width="${s}" height="${s}" viewBox="0 0 40 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M7 22C7 13.5 12.6 8 20 8C27.4 8 33 13.5 33 22H7Z" fill="${helmet.hex}" stroke="${helmet.rim}" stroke-width="2"/>
+            <path d="M17.2 8.2C17.2 6.8 18.4 6 20 6C21.6 6 22.8 6.8 22.8 8.2V17.5H17.2V8.2Z" fill="${helmet.hex}" stroke="${helmet.rim}" stroke-width="1.6"/>
+            <rect x="17" y="13.5" width="6" height="3.6" rx="1.2" fill="#FFFDF5" stroke="${helmet.rim}" stroke-width="1"/>
+            <rect x="4" y="21" width="32" height="4.2" rx="2.1" fill="${helmet.hex}" stroke="${helmet.rim}" stroke-width="1.8"/>
+          </svg>
+        `;
+      }
+
+      // ============================================================
+      // TOAST & CONFIRM MODAL
+      // ============================================================
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        el.classList.remove('toast-enter');
+        void el.offsetWidth;
+        el.classList.add('toast-enter');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('hidden');
+        }, 2500);
+      }
+
+      function openConfirmModal(title, message, onConfirm) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        state.confirmCallback = onConfirm;
+        document.getElementById('modal-confirm').classList.remove('hidden');
+      }
+
+      function closeConfirmModal() {
+        document.getElementById('modal-confirm').classList.add('hidden');
+        state.confirmCallback = null;
+      }
+
+      // ============================================================
+      // NAVIGATION
+      // ============================================================
+      function setView(viewName) {
+        state.view = viewName;
+        const views = ['setup', 'players', 'scorecard', 'resume', 'history'];
+        views.forEach((v) => {
+          const el = document.getElementById(`view-${v}`);
+          if (el) el.classList.toggle('hidden', v !== viewName);
+        });
+
+        const subtitles = {
+          setup: 'Buku Tamu & Pengaturan',
+          players: 'Pemain & 20 Warna Helm Tambang',
+          scorecard: `Scorecard · ${state.holesCount} Holes (Par 3)`,
+          resume: 'Resume Akhir & Bagikan WhatsApp',
+          history: 'Riwayat Permainan Tersimpan'
+        };
+        document.getElementById('header-subtitle').textContent = subtitles[viewName] || '';
+
+        // Update bottom nav active state
+        document.querySelectorAll('.nav-btn').forEach((btn) => {
+          const target = btn.getAttribute('data-nav');
+          const isActive = target === viewName || (viewName === 'resume' && target === 'history');
+          btn.classList.toggle('text-[#1C477F]', isActive);
+          btn.classList.toggle('bg-[#E9E2CE]', isActive);
+          btn.classList.toggle('text-[#6A453B]/70', !isActive);
+        });
+
+        if (viewName === 'setup') renderSetupView();
+        if (viewName === 'players') renderPlayersView();
+        if (viewName === 'scorecard') renderScorecardView();
+        if (viewName === 'resume') renderResumeView();
+        if (viewName === 'history') renderHistoryView();
+
+        saveActiveSession();
+        updateHistoryBadge();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function updateHistoryBadge() {
+        const badge = document.getElementById('history-badge-count');
+        if (state.history.length > 0) {
+          badge.textContent = String(state.history.length);
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+
+      // ============================================================
+      // VIEW 1: SETUP (BUKU TAMU, KALENDER, 12-JAM AM/PM, 9/18 HOLES)
+      // ============================================================
+      function initTimeSelects() {
+        const hourSel = document.getElementById('select-hour');
+        const minSel = document.getElementById('select-minute');
+        hourSel.innerHTML = '';
+        for (let h = 1; h <= 12; h++) {
+          const val = String(h).padStart(2, '0');
+          const opt = document.createElement('option');
+          opt.value = val;
+          opt.textContent = val;
+          hourSel.appendChild(opt);
+        }
+        minSel.innerHTML = '';
+        for (let m = 0; m < 60; m += 5) {
+          const val = String(m).padStart(2, '0');
+          const opt = document.createElement('option');
+          opt.value = val;
+          opt.textContent = val;
+          minSel.appendChild(opt);
+        }
+      }
+
+      function renderSetupView() {
+        document.getElementById('input-guest-name').value = state.guestName;
+        document.getElementById('input-play-date').value = state.playDate;
+        document.getElementById('formatted-date-preview').textContent = formatIndonesianDate(state.playDate);
+        document.getElementById('select-hour').value = state.hour;
+        document.getElementById('select-minute').value = state.minute;
+
+        // AM / PM buttons
+        const btnAm = document.getElementById('btn-ampm-am');
+        const btnPm = document.getElementById('btn-ampm-pm');
+        if (state.ampm === 'AM') {
+          btnAm.className = 'btn-press py-2 rounded-lg text-xs font-extrabold bg-[#1C477F] text-white shadow-sm';
+          btnPm.className = 'btn-press py-2 rounded-lg text-xs font-extrabold bg-transparent text-[#6A453B]';
+        } else {
+          btnAm.className = 'btn-press py-2 rounded-lg text-xs font-extrabold bg-transparent text-[#6A453B]';
+          btnPm.className = 'btn-press py-2 rounded-lg text-xs font-extrabold bg-[#1C477F] text-white shadow-sm';
+        }
+
+        // 9 / 18 Holes buttons
+        const btn9 = document.getElementById('btn-mode-9');
+        const btn18 = document.getElementById('btn-mode-18');
+        const check9 = document.getElementById('check-mode-9');
+        const check18 = document.getElementById('check-mode-18');
+
+        if (state.holesCount === 9) {
+          btn9.className = 'btn-press py-3 px-3 rounded-xl font-bold text-sm border-2 border-[#6A453B] bg-[#CEAA7A] text-[#4A2F28] flex flex-col items-center justify-center gap-0.5 shadow-sm';
+          btn18.className = 'btn-press py-3 px-3 rounded-xl font-bold text-sm border-2 border-transparent bg-[#7399BD] text-white flex flex-col items-center justify-center gap-0.5 opacity-90';
+          check9.classList.remove('hidden');
+          check18.classList.add('hidden');
+        } else {
+          btn9.className = 'btn-press py-3 px-3 rounded-xl font-bold text-sm border-2 border-transparent bg-[#7399BD] text-white flex flex-col items-center justify-center gap-0.5 opacity-90';
+          btn18.className = 'btn-press py-3 px-3 rounded-xl font-bold text-sm border-2 border-[#6A453B] bg-[#CEAA7A] text-[#4A2F28] flex flex-col items-center justify-center gap-0.5 shadow-sm';
+          check9.classList.add('hidden');
+          check18.classList.remove('hidden');
+        }
+      }
+
+      // ============================================================
+      // VIEW 2: DAFTAR PEMAIN & 20 WARNA HELM
+      // ============================================================
+      function addPlayer(name) {
+        const trimmed = name.trim();
+        if (!trimmed) {
+          showToast('Masukkan nama pemain terlebih dahulu');
+          return;
+        }
+        const player = {
+          id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name: trimmed,
+          helmetId: getNextAvailableHelmetId(),
+          scores: Array(18).fill(3) // Default Par 3 for all 18 holes
+        };
+        state.players.push(player);
+        if (!state.activePlayerId) state.activePlayerId = player.id;
+        saveActiveSession();
+        renderPlayersView();
+      }
+
+      function removePlayer(playerId) {
+        state.players = state.players.filter((p) => p.id !== playerId);
+        if (state.activePlayerId === playerId) {
+          state.activePlayerId = state.players.length ? state.players[0].id : null;
+        }
+        saveActiveSession();
+        renderPlayersView();
+      }
+
+      function renderPlayersView() {
+        const countPill = document.getElementById('players-count-pill');
+        countPill.textContent = `${state.players.length} Pemain`;
+
+        const container = document.getElementById('players-list');
+        if (state.players.length === 0) {
+          container.innerHTML = `
+            <div class="bg-white/80 rounded-2xl p-6 text-center border border-dashed border-[#CEAA7A]">
+              <p class="text-sm font-bold text-brown-dark">Belum ada pemain ditambahkan</p>
+              <p class="text-xs text-brown mt-1">Ketik nama pemain di kolom atas lalu tekan <strong>+ Tambah</strong></p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = state.players.map((p, idx) => {
+          const helmet = getHelmetById(p.helmetId);
+          return `
+            <div class="bg-white/95 rounded-2xl p-3 shadow-sm border border-brown-soft flex items-center gap-3">
+              <button
+                type="button"
+                data-pick-helmet="${p.id}"
+                class="btn-press shrink-0 relative group focus:outline-none"
+                title="Ganti warna helm tambang"
+              >
+                ${renderMinerAvatarSVG(p.helmetId, 48)}
+                <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-navy text-white text-[10px] flex items-center justify-center border-2 border-white shadow">
+                  ✎
+                </span>
+              </button>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-brown">Pemain ${idx + 1}</span>
+                  ${idx === 0 ? '<span class="px-1.5 py-0.2 rounded bg-[#7399BD]/20 text-[#1C477F] text-[10px] font-bold">Kapten</span>' : ''}
+                </div>
+                <p class="text-sm font-extrabold text-brown-dark truncate">${escapeHtml(p.name)}</p>
+                <button
+                  type="button"
+                  data-pick-helmet="${p.id}"
+                  class="mt-0.5 inline-flex items-center gap-1.5 text-[11px] font-semibold text-navy hover:underline"
+                >
+                  <span class="inline-block w-2.5 h-2.5 rounded-full border border-black/20" style="background:${helmet.hex}"></span>
+                  <span>Helm ${escapeHtml(helmet.name)} · Ganti Warna</span>
+                </button>
+              </div>
+              <button
+                type="button"
+                data-remove-player="${p.id}"
+                class="btn-press shrink-0 w-8 h-8 rounded-xl bg-cream hover:bg-red-100 text-brown hover:text-red-700 font-bold text-xs flex items-center justify-center"
+                title="Hapus pemain"
+                aria-label="Hapus ${escapeHtml(p.name)}"
+              >
+                ✕
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        container.querySelectorAll('[data-pick-helmet]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            openHelmetPickerModal(btn.getAttribute('data-pick-helmet'));
+          });
+        });
+
+        container.querySelectorAll('[data-remove-player]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            removePlayer(btn.getAttribute('data-remove-player'));
+          });
+        });
+      }
+
+      function openHelmetPickerModal(playerId) {
+        const player = state.players.find((p) => p.id === playerId);
+        if (!player) return;
+        state.editingHelmetPlayerId = playerId;
+        document.getElementById('helmet-picker-player-name').textContent = `Untuk pemain: ${player.name}`;
+
+        const usedByOthers = new Set(
+          state.players.filter((p) => p.id !== playerId).map((p) => p.helmetId)
+        );
+
+        const grid = document.getElementById('helmet-color-grid');
+        grid.innerHTML = HELMET_COLORS.map((c) => {
+          const isSelected = player.helmetId === c.id;
+          const isUsed = usedByOthers.has(c.id);
+          return `
+            <button
+              type="button"
+              data-helmet-choice="${c.id}"
+              class="btn-press relative flex flex-col items-center justify-center p-2 rounded-xl border-2 transition-all ${
+                isSelected
+                  ? 'border-[#1C477F] bg-[#E9E2CE] shadow-sm'
+                  : 'border-[#E5D2B5] bg-[#FBF9F4] hover:border-[#7399BD]'
+              }"
+            >
+              ${isSelected ? '<span class="absolute top-1 right-1 w-4 h-4 rounded-full bg-[#1C477F] text-white text-[10px] font-bold flex items-center justify-center">✓</span>' : ''}
+              ${!isSelected && isUsed ? '<span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#CEAA7A]" title="Dipakai pemain lain"></span>' : ''}
+              ${renderHelmetIconOnlySVG(c, 36)}
+              <span class="text-[10px] font-bold text-brown-dark mt-1 leading-tight text-center">${escapeHtml(c.name)}</span>
+            </button>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('[data-helmet-choice]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const chosenId = btn.getAttribute('data-helmet-choice');
+            player.helmetId = chosenId;
+            saveActiveSession();
+            closeHelmetPickerModal();
+            renderPlayersView();
+            const h = getHelmetById(chosenId);
+            showToast(`Helm ${player.name} diubah ke warna ${h.name}`);
+          });
+        });
+
+        document.getElementById('modal-helmet-picker').classList.remove('hidden');
+      }
+
+      function closeHelmetPickerModal() {
+        document.getElementById('modal-helmet-picker').classList.add('hidden');
+        state.editingHelmetPlayerId = null;
+      }
+
+      // ============================================================
+      // VIEW 3: SCORECARD
+      // ============================================================
+      function getVisibleHoleIndices() {
+        if (state.holesCount === 9) {
+          return [0, 1, 2, 3, 4, 5, 6, 7, 8];
+        }
+        if (state.scorecardSubView === 'front') return [0, 1, 2, 3, 4, 5, 6, 7, 8];
+        if (state.scorecardSubView === 'back') return [9, 10, 11, 12, 13, 14, 15, 16, 17];
+        return Array.from({ length: 18 }, (_, i) => i);
+      }
+
+      function calcPlayerTotal(player, holesCount) {
+        let sum = 0;
+        for (let i = 0; i < holesCount; i++) {
+          sum += Number(player.scores[i] || 3);
+        }
+        return sum;
+      }
+
+      function renderScorecardView() {
+        if (state.players.length === 0) {
+          showToast('Tambahkan minimal 1 pemain terlebih dahulu');
+          setView('players');
+          return;
+        }
+        if (!state.activePlayerId || !state.players.some((p) => p.id === state.activePlayerId)) {
+          state.activePlayerId = state.players[0].id;
+        }
+        if (state.activeHole >= state.holesCount) {
+          state.activeHole = 0;
+        }
+
+        // Meta strip
+        document.getElementById('sc-meta-datetime').textContent =
+          `${formatIndonesianDate(state.playDate)} · ${state.hour}:${state.minute} ${state.ampm}`;
+        document.getElementById('sc-meta-progress').textContent =
+          `${state.holesCount} Holes · Par ${state.holesCount * 3}`;
+
+        // Mode tabs
+        const tab9 = document.getElementById('sc-tab-9');
+        const tab18 = document.getElementById('sc-tab-18');
+        const subtabs = document.getElementById('sc-18-subtabs');
+        if (state.holesCount === 9) {
+          tab9.className = 'btn-press py-2 rounded-xl text-xs font-extrabold bg-[#CEAA7A] text-[#4A2F28] border border-[#6A453B]/40 shadow-sm';
+          tab18.className = 'btn-press py-2 rounded-xl text-xs font-extrabold bg-[#7399BD] text-white opacity-85';
+          subtabs.classList.add('hidden');
+        } else {
+          tab9.className = 'btn-press py-2 rounded-xl text-xs font-extrabold bg-[#7399BD] text-white opacity-85';
+          tab18.className = 'btn-press py-2 rounded-xl text-xs font-extrabold bg-[#CEAA7A] text-[#4A2F28] border border-[#6A453B]/40 shadow-sm';
+          subtabs.classList.remove('hidden');
+
+          ['front', 'back', 'all'].forEach((key) => {
+            const b = document.getElementById(`subtab-${key}`);
+            const active = state.scorecardSubView === key;
+            b.className = active
+              ? 'btn-press py-1.5 rounded-lg text-[11px] font-extrabold bg-[#1C477F] text-white border border-[#1C477F]'
+              : 'btn-press py-1.5 rounded-lg text-[11px] font-bold bg-[#FBF9F4] text-[#6A453B] border border-[#CEAA7A]';
+          });
+        }
+
+        const visibleHoles = getVisibleHoleIndices();
+        const totalPar = state.holesCount * 3;
+
+        // Build thead
+        const thead = document.getElementById('scorecard-thead');
+        let headHoleCols = visibleHoles.map((hIdx) => {
+          const isActiveHole = hIdx === state.activeHole;
+          return `
+            <th class="px-2 py-2 font-extrabold border-b border-brown-soft min-w-[36px] ${
+              isActiveHole ? 'bg-[#1C477F] text-white' : 'bg-[#F4EFE2] text-brown-dark'
+            }">
+              H${hIdx + 1}
+            </th>
+          `;
+        }).join('');
+
+        let parCols = visibleHoles.map((hIdx) => `
+          <td class="px-2 py-1.5 font-bold text-brown border-b border-brown-soft bg-[#E9E2CE]/70">3</td>
+        `).join('');
+
+        thead.innerHTML = `
+          <tr>
+            <th class="sticky-col bg-[#F4EFE2] text-left px-3 py-2 font-extrabold text-brown-dark border-b border-brown-soft min-w-[116px]">
+              Pemain
+            </th>
+            ${headHoleCols}
+            <th class="px-2.5 py-2 font-extrabold bg-[#1C477F] text-white border-b border-brown-soft min-w-[46px]">
+              TOT
+            </th>
+            <th class="px-2 py-2 font-extrabold bg-[#CEAA7A] text-[#4A2F28] border-b border-brown-soft min-w-[46px]">
+              +/-
+            </th>
+          </tr>
+          <tr>
+            <th class="sticky-col bg-[#E9E2CE] text-left px-3 py-1.5 font-extrabold text-brown border-b border-brown-soft">
+              Par (3/Hole)
+            </th>
+            ${parCols}
+            <td class="px-2.5 py-1.5 font-extrabold text-navy bg-[#E9E2CE] border-b border-brown-soft">${totalPar}</td>
+            <td class="px-2 py-1.5 font-bold text-brown bg-[#E9E2CE] border-b border-brown-soft">E</td>
+          </tr>
+        `;
+
+        // Build tbody
+        const tbody = document.getElementById('scorecard-tbody');
+        tbody.innerHTML = state.players.map((p) => {
+          const total = calcPlayerTotal(p, state.holesCount);
+          const diff = total - totalPar;
+          const diffText = diff === 0 ? 'E' : (diff > 0 ? `+${diff}` : `${diff}`);
+          const diffColor = diff < 0 ? 'text-[#1C477F]' : (diff > 0 ? 'text-[#6A453B]' : 'text-[#1E9E52]');
+
+          const scoreCells = visibleHoles.map((hIdx) => {
+            const val = p.scores[hIdx];
+            const isSelected = p.id === state.activePlayerId && hIdx === state.activeHole;
+            const badgeCls = getScoreBadgeClass(val);
+            return `
+              <td
+                data-cell-player="${p.id}"
+                data-cell-hole="${hIdx}"
+                class="px-1 py-2 border-b border-brown-soft/50 cursor-pointer select-none transition-colors hover:bg-[#E9E2CE]/50 ${
+                  isSelected ? 'score-cell-active' : ''
+                }"
+              >
+                <span class="inline-flex items-center justify-center w-6 h-6 text-xs ${badgeCls}">
+                  ${val}
+                </span>
+              </td>
+            `;
+          }).join('');
+
+          return `
+            <tr>
+              <td
+                data-select-player-row="${p.id}"
+                class="sticky-col bg-white text-left px-2.5 py-2 border-b border-brown-soft/50 cursor-pointer"
+              >
+                <div class="flex items-center gap-2">
+                  <div class="shrink-0">${renderMinerAvatarSVG(p.helmetId, 30)}</div>
+                  <span class="font-bold text-brown-dark truncate max-w-[74px]" title="${escapeHtml(p.name)}">
+                    ${escapeHtml(p.name)}
+                  </span>
+                </div>
+              </td>
+              ${scoreCells}
+              <td class="px-2 py-2 font-extrabold text-navy bg-[#FBF9F4] border-b border-brown-soft/50">
+                ${total}
+              </td>
+              <td class="px-2 py-2 font-extrabold ${diffColor} bg-[#FBF9F4] border-b border-brown-soft/50">
+                ${diffText}
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        // Bind cell clicks
+        tbody.querySelectorAll('[data-cell-player]').forEach((cell) => {
+          cell.addEventListener('click', () => {
+            state.activePlayerId = cell.getAttribute('data-cell-player');
+            state.activeHole = Number(cell.getAttribute('data-cell-hole'));
+            renderScorecardView();
+          });
+        });
+
+        tbody.querySelectorAll('[data-select-player-row]').forEach((cell) => {
+          cell.addEventListener('click', () => {
+            state.activePlayerId = cell.getAttribute('data-select-player-row');
+            renderScorecardView();
+          });
+        });
+
+        renderQuickInputControls();
+      }
+
+      function renderQuickInputControls() {
+        const activePlayer = state.players.find((p) => p.id === state.activePlayerId) || state.players[0];
+        if (!activePlayer) return;
+
+        document.getElementById('active-hole-label').textContent = `Hole ${state.activeHole + 1} · Par 3`;
+        document.getElementById('active-player-avatar').innerHTML = renderMinerAvatarSVG(activePlayer.helmetId, 32);
+
+        const sel = document.getElementById('select-active-player');
+        sel.innerHTML = state.players.map((p) => {
+          const helmet = getHelmetById(p.helmetId);
+          return `<option value="${p.id}" ${p.id === activePlayer.id ? 'selected' : ''}>${escapeHtml(p.name)} (${escapeHtml(helmet.name)})</option>`;
+        }).join('');
+
+        const currentScore = activePlayer.scores[state.activeHole];
+        document.getElementById('active-score-display').textContent = String(currentScore);
+
+        document.querySelectorAll('.quick-score-btn').forEach((btn) => {
+          const val = Number(btn.getAttribute('data-quick-score'));
+          const active = val === currentScore;
+          btn.classList.toggle('bg-[#1C477F]', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('border-[#1C477F]', active);
+          btn.classList.toggle('bg-[#FBF9F4]', !active);
+          btn.classList.toggle('text-brown-dark', !active);
+        });
+      }
+
+      function updateActiveScore(newScore) {
+        const clamped = Math.max(1, Math.min(15, newScore));
+        const activePlayer = state.players.find((p) => p.id === state.activePlayerId);
+        if (!activePlayer) return;
+        activePlayer.scores[state.activeHole] = clamped;
+        saveActiveSession();
+        renderScorecardView();
+      }
+
+      function ensureHoleVisibleInSubtab(holeIdx) {
+        if (state.holesCount === 18) {
+          if (state.scorecardSubView === 'front' && holeIdx >= 9) {
+            state.scorecardSubView = 'back';
+          } else if (state.scorecardSubView === 'back' && holeIdx < 9) {
+            state.scorecardSubView = 'front';
+          }
+        }
+      }
+
+      // ============================================================
+      // VIEW 4: RESUME & WHATSAPP SHARE
+      // ============================================================
+      function buildGameRecord() {
+        const totalPar = state.holesCount * 3;
+        const rankedPlayers = state.players.map((p) => {
+          const scores = p.scores.slice(0, state.holesCount);
+          const total = scores.reduce((a, b) => a + b, 0);
+          const diff = total - totalPar;
+          let hio = 0, birdie = 0, par = 0, bogey = 0, doublePlus = 0;
+          scores.forEach((s) => {
+            if (s === 1) hio++;
+            else if (s === 2) birdie++;
+            else if (s === 3) par++;
+            else if (s === 4) bogey++;
+            else doublePlus++;
+          });
+          return {
+            id: p.id,
+            name: p.name,
+            helmetId: p.helmetId,
+            helmetName: getHelmetById(p.helmetId).name,
+            scores,
+            total,
+            diff,
+            stats: { hio, birdie, par, bogey, doublePlus }
+          };
+        }).sort((a, b) => a.total - b.total);
+
+        return {
+          id: 'game_' + Date.now(),
+          createdAt: new Date().toISOString(),
+          guestName: state.guestName.trim() || 'Tamu Indobara',
+          playDate: state.playDate,
+          timeStr: `${state.hour}:${state.minute} ${state.ampm}`,
+          holesCount: state.holesCount,
+          totalPar,
+          players: rankedPlayers
+        };
+      }
+
+      function buildWhatsAppMessage(record) {
+        const medals = ['🥇', '🥈', '🥉'];
+        const lines = [
+          '⛳ *INDOBARA GOLF SCORECARD*',
+          '━━━━━━━━━━━━━━━━━━━━',
+          `📅 Tanggal: ${formatIndonesianDate(record.playDate)}`,
+          `⏰ Jam: ${record.timeStr}`,
+          `🏌️ Mode: ${record.holesCount} Holes (Par 3/Hole · Total Par ${record.totalPar})`,
+          `📝 Pencatat: ${record.guestName}`,
+          '',
+          '🏆 *KLASEMEN AKHIR*'
+        ];
+
+        record.players.forEach((p, idx) => {
+          const rankIcon = medals[idx] || `${idx + 1}.`;
+          const diffStr = formatParDiff(p.diff);
+          lines.push(`${rankIcon} *${p.name}* (Helm ${p.helmetName}) — *${p.total}* pukulan [${diffStr}]`);
+        });
+
+        lines.push('');
+        lines.push('📊 *RINCIAN SKOR PER HOLE*');
+        record.players.forEach((p) => {
+          const scoreLine = p.scores.map((s, i) => `H${i + 1}:${s}`).join(' ');
+          lines.push(`• ${p.name}: ${scoreLine} (Tot: ${p.total})`);
+        });
+
+        lines.push('');
+        lines.push('_Dicatat via INDOBARA GOLF SCORECARD_');
+        return lines.join('\n');
+      }
+
+      function finishCurrentGame() {
+        const record = buildGameRecord();
+        state.currentResumeRecord = record;
+        state.history.unshift(record);
+        saveHistory();
+        clearActiveSession();
+        showToast('Permainan selesai & tersimpan ke Riwayat!');
+        setView('resume');
+      }
+
+      function renderResumeView() {
+        const rec = state.currentResumeRecord;
+        if (!rec) {
+          setView('history');
+          return;
+        }
+
+        document.getElementById('resume-meta-info').textContent =
+          `${formatIndonesianDate(rec.playDate)} · ${rec.timeStr} · ${rec.holesCount} Holes (Par ${rec.totalPar}) · Pencatat: ${rec.guestName}`;
+        document.getElementById('resume-par-badge').textContent = `Total Par ${rec.totalPar}`;
+
+        const medals = ['🥇', '🥈', '🥉'];
+        const lb = document.getElementById('resume-leaderboard');
+        lb.innerHTML = rec.players.map((p, idx) => {
+          const rankBadge = medals[idx] || `#${idx + 1}`;
+          const isWinner = idx === 0;
+          const diffStr = formatParDiff(p.diff);
+          const diffBg = p.diff < 0
+            ? 'bg-[#1C477F] text-white'
+            : p.diff === 0
+              ? 'bg-[#1E9E52] text-white'
+              : 'bg-[#E5D2B5] text-[#4A2F28]';
+
+          const statChips = [];
+          if (p.stats.hio > 0) statChips.push(`HIO ${p.stats.hio}`);
+          if (p.stats.birdie > 0) statChips.push(`Birdie ${p.stats.birdie}`);
+          statChips.push(`Par ${p.stats.par}`);
+          if (p.stats.bogey > 0) statChips.push(`Bogey ${p.stats.bogey}`);
+          if (p.stats.doublePlus > 0) statChips.push(`+2↑ ${p.stats.doublePlus}`);
+
+          return `
+            <div class="rounded-2xl p-3 border ${
+              isWinner ? 'bg-[#E5D2B5]/55 border-[#CEAA7A] shadow-sm' : 'bg-[#FBF9F4] border-brown-soft/60'
+            } flex items-center gap-3">
+              <div class="w-7 text-center text-lg font-extrabold shrink-0">${rankBadge}</div>
+              <div class="shrink-0">${renderMinerAvatarSVG(p.helmetId, 42)}</div>
+              <div class="flex-1 min-w-0">
+                <p class="text-sm font-extrabold text-brown-dark truncate">${escapeHtml(p.name)}</p>
+                <p class="text-[11px] text-brown font-semibold">Helm ${escapeHtml(p.helmetName)}</p>
+                <p class="text-[10px] text-brown/85 mt-0.5">${statChips.join(' · ')}</p>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-lg font-extrabold text-navy leading-none">${p.total}</p>
+                <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold ${diffBg}">
+                  ${diffStr}
+                </span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // WhatsApp Preview Text
+        const waText = buildWhatsAppMessage(rec);
+        document.getElementById('wa-preview-box').textContent = waText;
+        document.getElementById('wa-preview-box').classList.add('hidden');
+        document.getElementById('btn-toggle-wa-preview').textContent = 'Lihat Format WA';
+
+        // Hole-by-hole table
+        const holeIndices = Array.from({ length: rec.holesCount }, (_, i) => i);
+        document.getElementById('resume-thead').innerHTML = `
+          <tr>
+            <th class="sticky-col bg-[#F4EFE2] text-left px-3 py-2 font-extrabold text-brown-dark border-b border-brown-soft min-w-[110px]">Pemain</th>
+            ${holeIndices.map((i) => `<th class="px-2 py-2 font-bold bg-[#F4EFE2] text-brown-dark border-b border-brown-soft">H${i + 1}</th>`).join('')}
+            <th class="px-2.5 py-2 font-extrabold bg-[#1C477F] text-white border-b border-brown-soft">TOT</th>
+          </tr>
+          <tr>
+            <th class="sticky-col bg-[#E9E2CE] text-left px-3 py-1 font-bold text-brown border-b border-brown-soft">Par</th>
+            ${holeIndices.map(() => `<td class="px-2 py-1 font-bold text-brown bg-[#E9E2CE]/70 border-b border-brown-soft">3</td>`).join('')}
+            <td class="px-2.5 py-1 font-extrabold text-navy bg-[#E9E2CE] border-b border-brown-soft">${rec.totalPar}</td>
+          </tr>
+        `;
+
+        document.getElementById('resume-tbody').innerHTML = rec.players.map((p) => `
+          <tr>
+            <td class="sticky-col bg-white text-left px-2.5 py-2 border-b border-brown-soft/50">
+              <div class="flex items-center gap-1.5">
+                <div class="shrink-0">${renderMinerAvatarSVG(p.helmetId, 24)}</div>
+                <span class="font-bold text-brown-dark truncate max-w-[74px]">${escapeHtml(p.name)}</span>
+              </div>
+            </td>
+            ${p.scores.map((s) => `
+              <td class="px-1.5 py-2 border-b border-brown-soft/50">
+                <span class="inline-flex items-center justify-center w-6 h-6 text-xs ${getScoreBadgeClass(s)}">${s}</span>
+              </td>
+            `).join('')}
+            <td class="px-2.5 py-2 font-extrabold text-navy bg-[#FBF9F4] border-b border-brown-soft/50">${p.total}</td>
+          </tr>
+        `).join('');
+      }
+
+      function shareToWhatsApp(record) {
+        if (!record) return;
+        const text = buildWhatsAppMessage(record);
+        const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+        const win = window.open(url, '_blank', 'noopener,noreferrer');
+        if (!win) {
+          copyTextFallback(text);
+          showToast('Teks resume disalin — tempel langsung ke grup WhatsApp!');
+        } else {
+          showToast('Membuka WhatsApp untuk bagikan resume...');
+        }
+      }
+
+      function copyTextFallback(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast('Resume berhasil disalin ke clipboard!');
+          }).catch(() => {
+            legacyCopy(text);
+          });
+        } else {
+          legacyCopy(text);
+        }
+      }
+
+      function legacyCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Resume berhasil disalin ke clipboard!');
+        } catch (e) {
+          showToast('Gagal menyalin otomatis. Buka Lihat Format WA untuk salin manual.');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // ============================================================
+      // VIEW 5: RIWAYAT PERMAINAN
+      // ============================================================
+      function renderHistoryView() {
+        const listEl = document.getElementById('history-list');
+        const clearBtn = document.getElementById('btn-clear-history');
+        clearBtn.classList.toggle('hidden', state.history.length === 0);
+
+        if (state.history.length === 0) {
+          listEl.innerHTML = `
+            <div class="bg-white/90 rounded-2xl p-8 text-center border border-brown-soft space-y-3">
+              <div class="w-14 h-14 mx-auto rounded-2xl bg-cream flex items-center justify-center text-2xl border border-[#CEAA7A]">
+                ⛳
+              </div>
+              <div>
+                <p class="text-sm font-extrabold text-brown-dark">Belum Ada Riwayat Permainan</p>
+                <p class="text-xs text-brown mt-1">
+                  Setelah menyelesaikan permainan di Scorecard, resume otomatis muncul di sini.
+                </p>
+              </div>
+              <button
+                id="btn-empty-start-game"
+                type="button"
+                class="btn-press inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-navy text-white text-xs font-extrabold shadow-sm"
+              >
+                Mulai Permainan Baru →
+              </button>
+            </div>
+          `;
+          document.getElementById('btn-empty-start-game').addEventListener('click', () => {
+            setView('setup');
+          });
+          return;
+        }
+
+        listEl.innerHTML = state.history.map((rec) => {
+          const winner = rec.players[0];
+          return `
+            <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-brown-soft space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-xs font-extrabold text-navy">${formatIndonesianDate(rec.playDate)} · ${escapeHtml(rec.timeStr)}</p>
+                  <p class="text-[11px] text-brown font-medium mt-0.5">
+                    ${rec.holesCount} Holes (Par ${rec.totalPar}) · ${rec.players.length} Pemain · Pencatat: ${escapeHtml(rec.guestName)}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  data-delete-history="${rec.id}"
+                  class="btn-press shrink-0 w-7 h-7 rounded-lg bg-cream hover:bg-red-100 text-brown hover:text-red-700 text-xs font-bold flex items-center justify-center"
+                  title="Hapus riwayat"
+                >
+                  ✕
+                </button>
+              </div>
+
+              ${winner ? `
+                <div class="flex items-center gap-2.5 bg-[#FBF9F4] rounded-xl px-2.5 py-2 border border-[#E5D2B5]">
+                  <span class="text-base">🏆</span>
+                  <div class="shrink-0">${renderMinerAvatarSVG(winner.helmetId, 32)}</div>
+                  <div class="flex-1 min-w-0">
+                    <p class="text-xs font-extrabold text-brown-dark truncate">${escapeHtml(winner.name)}</p>
+                    <p class="text-[10px] text-brown">Juara 1 · Helm ${escapeHtml(winner.helmetName)}</p>
+                  </div>
+                  <div class="text-right">
+                    <span class="text-sm font-extrabold text-navy">${winner.total}</span>
+                    <span class="block text-[10px] font-bold text-brown">${formatParDiff(winner.diff)}</span>
+                  </div>
+                </div>
+              ` : ''}
+
+              <div class="grid grid-cols-2 gap-2 pt-0.5">
+                <button
+                  type="button"
+                  data-open-history="${rec.id}"
+                  class="btn-press py-2 rounded-xl bg-cream hover:bg-sand-soft text-brown-dark font-bold text-xs border border-[#CEAA7A]"
+                >
+                  Lihat Resume
+                </button>
+                <button
+                  type="button"
+                  data-wa-history="${rec.id}"
+                  class="btn-press py-2 rounded-xl bg-[#1E9E52] hover:bg-[#167A3F] text-white font-bold text-xs flex items-center justify-center gap-1"
+                >
+                  <span>Bagikan WA</span>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('[data-open-history]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-open-history');
+            const found = state.history.find((r) => r.id === id);
+            if (found) {
+              state.currentResumeRecord = found;
+              setView('resume');
+            }
+          });
+        });
+
+        listEl.querySelectorAll('[data-wa-history]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-wa-history');
+            const found = state.history.find((r) => r.id === id);
+            if (found) shareToWhatsApp(found);
+          });
+        });
+
+        listEl.querySelectorAll('[data-delete-history]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-delete-history');
+            openConfirmModal(
+              'Hapus Riwayat?',
+              'Data permainan ini akan dihapus permanen dari daftar riwayat perangkat Anda.',
+              () => {
+                state.history = state.history.filter((r) => r.id !== id);
+                saveHistory();
+                renderHistoryView();
+                updateHistoryBadge();
+                showToast('Riwayat permainan dihapus');
+              }
+            );
+          });
+        });
+      }
+
+      // ============================================================
+      // EVENT LISTENERS
+      // ============================================================
+      function bindEvents() {
+        // Header History button
+        document.getElementById('btn-header-history').addEventListener('click', () => {
+          setView('history');
+        });
+
+        // Bottom Nav
+        document.querySelectorAll('.nav-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = btn.getAttribute('data-nav');
+            if (target === 'scorecard' && state.players.length === 0) {
+              showToast('Tambahkan minimal 1 pemain dulu di tab Pemain');
+              setView('players');
+              return;
+            }
+            setView(target);
+          });
+        });
+
+        // Setup inputs
+        document.getElementById('input-guest-name').addEventListener('input', (e) => {
+          state.guestName = e.target.value;
+          saveGuestName(state.guestName);
+          saveActiveSession();
+        });
+
+        document.getElementById('input-play-date').addEventListener('change', (e) => {
+          state.playDate = e.target.value || getLocalTodayISO();
+          document.getElementById('formatted-date-preview').textContent = formatIndonesianDate(state.playDate);
+          saveActiveSession();
+        });
+
+        document.getElementById('select-hour').addEventListener('change', (e) => {
+          state.hour = e.target.value;
+          saveActiveSession();
+        });
+
+        document.getElementById('select-minute').addEventListener('change', (e) => {
+          state.minute = e.target.value;
+          saveActiveSession();
+        });
+
+        document.getElementById('btn-ampm-am').addEventListener('click', () => {
+          state.ampm = 'AM';
+          saveActiveSession();
+          renderSetupView();
+        });
+
+        document.getElementById('btn-ampm-pm').addEventListener('click', () => {
+          state.ampm = 'PM';
+          saveActiveSession();
+          renderSetupView();
+        });
+
+        document.getElementById('btn-mode-9').addEventListener('click', () => {
+          state.holesCount = 9;
+          saveActiveSession();
+          renderSetupView();
+        });
+
+        document.getElementById('btn-mode-18').addEventListener('click', () => {
+          state.holesCount = 18;
+          saveActiveSession();
+          renderSetupView();
+        });
+
+        document.getElementById('btn-go-players').addEventListener('click', () => {
+          const guest = state.guestName.trim();
+          if (!guest) {
+            showToast('Silakan isi Nama Anda di Buku Tamu terlebih dahulu');
+            document.getElementById('input-guest-name').focus();
+            return;
+          }
+          // Auto-add guest as Player 1 if players list is currently empty
+          if (state.players.length === 0) {
+            addPlayer(guest);
+          }
+          setView('players');
+        });
+
+        // Players view
+        document.getElementById('btn-add-player').addEventListener('click', () => {
+          const input = document.getElementById('input-new-player');
+          addPlayer(input.value);
+          input.value = '';
+          input.focus();
+        });
+
+        document.getElementById('input-new-player').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            document.getElementById('btn-add-player').click();
+          }
+        });
+
+        document.getElementById('btn-back-setup').addEventListener('click', () => {
+          setView('setup');
+        });
+
+        document.getElementById('btn-start-scorecard').addEventListener('click', () => {
+          if (state.players.length === 0) {
+            showToast('Tambahkan minimal 1 pemain untuk memulai');
+            return;
+          }
+          state.activeHole = 0;
+          state.activePlayerId = state.players[0].id;
+          setView('scorecard');
+        });
+
+        // Helmet picker modal
+        document.getElementById('btn-close-helmet-modal').addEventListener('click', closeHelmetPickerModal);
+        document.getElementById('modal-helmet-picker').addEventListener('click', (e) => {
+          if (e.target.id === 'modal-helmet-picker') closeHelmetPickerModal();
+        });
+
+        // Scorecard mode switches
+        document.getElementById('sc-tab-9').addEventListener('click', () => {
+          state.holesCount = 9;
+          if (state.activeHole >= 9) state.activeHole = 0;
+          saveActiveSession();
+          renderScorecardView();
+        });
+
+        document.getElementById('sc-tab-18').addEventListener('click', () => {
+          state.holesCount = 18;
+          saveActiveSession();
+          renderScorecardView();
+        });
+
+        document.getElementById('subtab-front').addEventListener('click', () => {
+          state.scorecardSubView = 'front';
+          if (state.activeHole >= 9) state.activeHole = 0;
+          renderScorecardView();
+        });
+
+        document.getElementById('subtab-back').addEventListener('click', () => {
+          state.scorecardSubView = 'back';
+          if (state.activeHole < 9) state.activeHole = 9;
+          renderScorecardView();
+        });
+
+        document.getElementById('subtab-all').addEventListener('click', () => {
+          state.scorecardSubView = 'all';
+          renderScorecardView();
+        });
+
+        // Quick score controls
+        document.getElementById('btn-prev-hole').addEventListener('click', () => {
+          state.activeHole = (state.activeHole - 1 + state.holesCount) % state.holesCount;
+          ensureHoleVisibleInSubtab(state.activeHole);
+          renderScorecardView();
+        });
+
+        document.getElementById('btn-next-hole').addEventListener('click', () => {
+          state.activeHole = (state.activeHole + 1) % state.holesCount;
+          ensureHoleVisibleInSubtab(state.activeHole);
+          renderScorecardView();
+        });
+
+        document.getElementById('select-active-player').addEventListener('change', (e) => {
+          state.activePlayerId = e.target.value;
+          renderScorecardView();
+        });
+
+        document.getElementById('btn-score-minus').addEventListener('click', () => {
+          const p = state.players.find((x) => x.id === state.activePlayerId);
+          if (p) updateActiveScore(p.scores[state.activeHole] - 1);
+        });
+
+        document.getElementById('btn-score-plus').addEventListener('click', () => {
+          const p = state.players.find((x) => x.id === state.activePlayerId);
+          if (p) updateActiveScore(p.scores[state.activeHole] + 1);
+        });
+
+        document.querySelectorAll('.quick-score-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            updateActiveScore(Number(btn.getAttribute('data-quick-score')));
+          });
+        });
+
+        // Finish game
+        document.getElementById('btn-finish-game').addEventListener('click', () => {
+          openConfirmModal(
+            'Selesaikan Permainan?',
+            `Skor untuk ${state.players.length} pemain (${state.holesCount} Holes) akan dirangkum dan disimpan ke Riwayat.`,
+            finishCurrentGame
+          );
+        });
+
+        // Resume actions
+        document.getElementById('btn-share-whatsapp').addEventListener('click', () => {
+          shareToWhatsApp(state.currentResumeRecord);
+        });
+
+        document.getElementById('btn-copy-resume').addEventListener('click', () => {
+          if (state.currentResumeRecord) {
+            copyTextFallback(buildWhatsAppMessage(state.currentResumeRecord));
+          }
+        });
+
+        document.getElementById('btn-toggle-wa-preview').addEventListener('click', () => {
+          const box = document.getElementById('wa-preview-box');
+          const btn = document.getElementById('btn-toggle-wa-preview');
+          const isHidden = box.classList.toggle('hidden');
+          btn.textContent = isHidden ? 'Lihat Format WA' : 'Sembunyikan Format';
+        });
+
+        document.getElementById('btn-new-game-from-resume').addEventListener('click', () => {
+          // Reset scores for a fresh round while keeping player names/helmets ready or starting fresh
+          state.players.forEach((p) => {
+            p.scores = Array(18).fill(3);
+          });
+          state.activeHole = 0;
+          clearActiveSession();
+          setView('setup');
+        });
+
+        document.getElementById('btn-open-history-from-resume').addEventListener('click', () => {
+          setView('history');
+        });
+
+        // History clear all
+        document.getElementById('btn-clear-history').addEventListener('click', () => {
+          openConfirmModal(
+            'Hapus Semua Riwayat?',
+            'Seluruh riwayat permainan yang tersimpan di perangkat ini akan dihapus.',
+            () => {
+              state.history = [];
+              saveHistory();
+              renderHistoryView();
+              updateHistoryBadge();
+              showToast('Semua riwayat berhasil dihapus');
+            }
+          );
+        });
+
+        // Confirm modal buttons
+        document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirmModal);
+        document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+          const cb = state.confirmCallback;
+          closeConfirmModal();
+          if (typeof cb === 'function') cb();
+        });
+        document.getElementById('modal-confirm').addEventListener('click', (e) => {
+          if (e.target.id === 'modal-confirm') closeConfirmModal();
+        });
+      }
+
+      // ============================================================
+      // INIT
+      // ============================================================
+      initTimeSelects();
+      bindEvents();
+
+      // Auto-save when app goes to background or browser closes
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') saveActiveSession();
+      });
+      window.addEventListener('pagehide', saveActiveSession);
+      window.addEventListener('beforeunload', saveActiveSession);
+
+      // Restore active in-progress session if browser force-closed or reloaded
+      const restored = loadActiveSession();
+      if (restored && Array.isArray(restored.players) && restored.players.length > 0) {
+        state.guestName = typeof restored.guestName === 'string' ? restored.guestName : state.guestName;
+        state.playDate = restored.playDate || state.playDate;
+        state.hour = restored.hour || state.hour;
+        state.minute = restored.minute || state.minute;
+        state.ampm = restored.ampm === 'PM' ? 'PM' : 'AM';
+        state.holesCount = restored.holesCount === 18 ? 18 : 9;
+        state.scorecardSubView = ['front', 'back', 'all'].includes(restored.scorecardSubView) ? restored.scorecardSubView : 'front';
+        state.players = restored.players.map((p) => ({
+          id: p.id || ('p_' + Math.random().toString(36).slice(2, 8)),
+          name: String(p.name || 'Pemain'),
+          helmetId: p.helmetId || 'merah',
+          scores: Array.isArray(p.scores) && p.scores.length === 18
+            ? p.scores.map((n) => Math.max(1, Math.min(15, Number(n) || 3)))
+            : Array(18).fill(3)
+        }));
+        state.activeHole = Math.max(0, Math.min(state.holesCount - 1, Number(restored.activeHole) || 0));
+        state.activePlayerId = restored.activePlayerId && state.players.some((p) => p.id === restored.activePlayerId)
+          ? restored.activePlayerId
+          : state.players[0].id;
+
+        const targetView = ['setup', 'players', 'scorecard'].includes(restored.view) ? restored.view : 'scorecard';
+        setView(targetView);
+        if (targetView === 'scorecard') {
+          showToast('Skor permainan terakhir dipulihkan otomatis ✓');
+        }
+      } else {
+        setView('setup');
+      }
+    })();
+  </script>
+</body>
+</html>
